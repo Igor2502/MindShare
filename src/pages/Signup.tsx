@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import { toast } from "sonner"
 
 import logo from "@/assets/logo.svg"
 
@@ -7,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, } from "@/co
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useAuthStore } from "@/stores/auth"
 
 export function Signup() {
   const [name, setName] = useState("")
@@ -14,10 +16,26 @@ export function Signup() {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
 
+  const signup = useAuthStore((state) => state.signup)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+
+    try {
+      const signupMutate = await signup({
+        name,
+        email,
+        password,
+      })
+      if (signupMutate) {
+        toast.success("Cadastro realizado com sucesso!")
+      }
+    } catch (error: any) {
+      toast.error("Erro ao realizar o cadastro")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
