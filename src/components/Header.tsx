@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Lightbulb, LogOut, Users } from 'lucide-react'
 
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '@/stores/auth'
 
 import logoIcon from '@/assets/logo-icon.svg'
 

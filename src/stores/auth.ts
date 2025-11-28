@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware"
 
 import { apolloClient } from "@/lib/graphql/apollo"
 import { REGISTER } from "@/lib/graphql/mutations/Register";
-import { LoginInput, RegisterInput, User } from "@/types"
+import type { LoginInput, RegisterInput, User } from "@/types"
 import { LOGIN } from "@/lib/graphql/mutations/Login";
 
 type RegisterMutationData = {
@@ -39,7 +39,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       signup: async (registerData: RegisterInput) => {
         try {
-          const { data } = await apolloClient.mutate<RegisterMutationData>({
+          const { data } = await apolloClient.mutate<RegisterMutationData, { data: RegisterInput }>({
             mutation: REGISTER,
             variables: {
               data: {
@@ -67,7 +67,7 @@ export const useAuthStore = create<AuthState>()(
           }
           return false;
         } catch (error) {
-          console.log(`erro ao fazer cadastro`);
+          console.log("Erro ao fazer o cadastro");
           throw error;
         }
       },
@@ -101,7 +101,7 @@ export const useAuthStore = create<AuthState>()(
           }
           return false
         } catch (error) {
-          console.log('Erro ao fazer login')
+          console.log("Erro ao fazer o login");
           throw error
         }
       },
@@ -114,6 +114,6 @@ export const useAuthStore = create<AuthState>()(
         apolloClient.clearStore()
       },
     }),
-    { name: "auth-storage" }
+    { name: 'auth-storage' }
   )
 )
