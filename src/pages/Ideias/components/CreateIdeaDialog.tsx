@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { useMutation } from "@apollo/client/react"
+import { toast } from "sonner"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogContent, } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -6,18 +8,39 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 
+import { CREATE_IDEA } from "@/lib/graphql/mutations/Idea"
+
 interface CreateIdeaDialogProps {
   open: boolean
   onOpenChange: (oepn: boolean) => void
   onCreated?: () => void
 }
 
-export function CreateIdeaDialog({ open, onOpenChange, onCreated, }: CreateIdeaDialogProps) {
+export function CreateIdeaDialog({ open, onOpenChange, onCreated }: CreateIdeaDialogProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  const [createIdea, { loading }] = useMutation(CREATE_IDEA, {
+    onCompleted() {
+      toast.success("Idea criada com sucesso")
+      onOpenChange(false)
+      onCreated?.()
+    },
+    onError() {
+      toast.error("Falha ao criar a ideia")
+    },
+  })
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    createIdea({
+      variables: {
+        data: {
+          title,
+          description,
+        },
+      },
+    })
   }
 
   const handleCancel = () => {
@@ -40,15 +63,15 @@ export function CreateIdeaDialog({ open, onOpenChange, onCreated, }: CreateIdeaD
         <form onSubmit={handleSubmit} className="space-y-5 mt-6">
           <div className="space-y-1">
             <Label htmlFor="title" className="text-sm font-normal">Título</Label>
-            <Input id="title" placeholder="Dê um nome para a sua ideia" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full" disabled={false} />
+            <Input id="title" placeholder="Dê um nome para a sua ideia" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full" disabled={loading} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="description" className="text-sm font-normal">Descrição</Label>
-            <Textarea id="description" placeholder="Descreva sua ideia" value={description} onChange={(e) => setDescription(e.target.value)} rows={6} className="resize-none" disabled={false} />
+            <Textarea id="description" placeholder="Descreva sua ideia" value={description} onChange={(e) => setDescription(e.target.value)} rows={6} className="resize-none" disabled={loading} />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="outline" onClick={handleCancel}>Cancelar</Button>
-            <Button type="submit" disabled={false}>Salvar</Button>
+            <Button type="submit" disabled={loading}>Salvar</Button>
           </div>
         </form>
       </DialogContent>
