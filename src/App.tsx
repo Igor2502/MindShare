@@ -4,7 +4,9 @@ import { Layout } from '@/components/Layout'
 import { Login } from '@/pages/Auth/Login'
 import { Signup } from '@/pages/Auth/Signup'
 import { IdeasPage } from '@/pages/Ideias'
-import { useAuthStore } from './stores/auth'
+import { Members } from '@/pages/Members'
+
+import { useAuthStore } from '@/stores/auth'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
@@ -36,6 +38,12 @@ function App() {
             <IdeasPage />
           </ProtectedRoute>
         } />
+        <Route path='/members' element={
+          <ProtectedRoute>
+            <Members />
+          </ProtectedRoute>
+        }
+        />
       </Routes>
     </Layout>
   )
