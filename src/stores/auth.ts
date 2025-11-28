@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-import { apolloClient } from "@/lib/apollo"
+import { apolloClient } from "@/lib/graphql/apollo"
 import { REGISTER } from "@/lib/graphql/mutations/Register";
 import { LoginInput, RegisterInput, User } from "@/types"
 import { LOGIN } from "@/lib/graphql/mutations/Login";
@@ -28,6 +28,7 @@ interface AuthState {
   isAuthenticated: boolean;
   signup: (data: RegisterInput) => Promise<boolean>;
   login: (data: LoginInput) => Promise<boolean>;
+  logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -103,7 +104,15 @@ export const useAuthStore = create<AuthState>()(
           console.log('Erro ao fazer login')
           throw error
         }
-      }
+      },
+      logout: () => {
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false
+        })
+        apolloClient.clearStore()
+      },
     }),
     { name: "auth-storage" }
   )
